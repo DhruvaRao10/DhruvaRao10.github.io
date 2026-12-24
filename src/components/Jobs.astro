@@ -1,0 +1,9 @@
+---
+import { jobs } from '../data/jobs';
+---
+{jobs.map((j) => (
+  <div class="row">
+    <p class="when">{j.when}</p>
+    <div><h3>{j.where} <span>{j.role}</span></h3><p>{j.what}</p></div>
+  </div>
+))}

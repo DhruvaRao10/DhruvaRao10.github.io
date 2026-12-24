@@ -1,39 +1,38 @@
-# Chirpy Starter
+# dhruvarao10.github.io
 
-[![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)][gem]&nbsp;
-[![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+My site and blog. Built with [Astro](https://astro.build), deployed to GitHub Pages on every push to `main`.
 
-A minimal, ready-to-use template for creating a blog with the [**Chirpy**][chirpy] Jekyll theme. Get up and running in minutes with all critical files pre-configured.
-
-## Why This Starter Exists
-
-When installing Chirpy through [RubyGems.org][gem], Jekyll can only read a subset of theme files (`_data`, `_layouts`, `_includes`, `_sass`, `assets`) and limited `_config.yml` options from the gem. As a result, users cannot enjoy the full out-of-the-box experience that Chirpy offers.
-
-To unlock all features, the following files must be present in your Jekyll site:
-
-```shell
-.
-├── _config.yml
-├── _plugins
-├── _tabs
-└── index.html
+```sh
+npm install
+npm run dev        # http://localhost:4321, drafts visible
+npm run build      # drafts left out
 ```
 
-This starter bundles those files from the latest **Chirpy** release along with a [CD][CD] workflow, so you can start writing immediately.
+## Write a post
 
-## Usage
+```sh
+npm run new "My post title"
+```
 
-Check out the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy/wiki).
+That makes `src/content/posts/my-post-title.md`. The file name is the URL. Fill in `description`, it shows in the list, in search results and in link previews. Delete `draft: true` and push when it is ready.
 
-## Contributing
+What works inside a post:
 
-This repository is automatically updated with new releases from the theme repository. If you encounter any issues or want to contribute to its improvement, please visit the [theme repository][chirpy] to provide feedback.
+| Thing | How |
+| --- | --- |
+| Math | `$inline$` and `$$block$$`, rendered at build time |
+| Code | fenced blocks, add ` title="train.py"` after the language for a file name |
+| Notes | `text[^1]` and `[^1]: the note`. They sit in the margin on wide screens and at the end on phones |
+| Images | put the file next to the post, then `![alt text](./plot.png)` |
+| Interactive figures | name the post `.mdx` and import a component, see `springs.mdx` and `Chain.astro` |
+| Devanagari, Kannada | just type it, the fonts load only when used |
 
-## License
+The contents list and the link preview image are made automatically.
 
-This work is published under [MIT][mit] License.
+## Change the rest
 
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+- Projects on the home and Work pages: `src/data/work.ts`
+- Links in the footer: `src/data/site.ts`
+- Jobs: `src/data/jobs.ts`
+- Bio: `src/pages/index.astro` (short) and `src/pages/about.astro` (long)
+- Colours and type: the top of `src/styles/global.css`

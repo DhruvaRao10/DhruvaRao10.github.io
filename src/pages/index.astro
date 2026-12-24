@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Jobs from '../components/Jobs.astro';
+import { work } from '../data/work';
+import { site } from '../data/site';
+---
+<Base home>
+  <div class="wrap">
+    <section class="hello">
+      <h1>{site.name}</h1>
+      <p class="does">I train small models and debug large operating systems.</p>
+      <p>Currently at Hitachi Digital and building <a href="https://xexaiapp.com">XEX</a>, in Bengaluru.</p>
+      <ul class="links">{site.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    </section>
+
+    <section>
+      <h2>About</h2>
+      <div class="prose">
+        <p>At work I write C++ for edge devices. Outside it I’m building XEX. I built the product end to end and it’s already live in beta, with 100+ downloads.</p>
+        <p>I’m also working through a pile of papers on diffusion models and reinforcement learning, usually by rebuilding the architectures from scratch. Reading a paper and then implementing it cold is the only way I’ve found to know whether I actually understood it.</p>
+        <p>Outside of ML I’m passionate about nuclear SMRs and the hardware around them, and <a href="https://paramanulabs.com">Paramanu Labs</a>, which is making reactor sensors in India with a thorium SMR as the end goal. I also follow rocket launches obsessively, SpaceX and ISRO both, and read a lot of geopolitics and history.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <Jobs />
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      {work.map((w) => (
+        <article class="row">
+          <p class="when">{w.when}</p>
+          <div>
+            <h3>{w.private ? w.title : <a href={`/work/#${w.id}`}>{w.title}</a>}</h3>
+            <p>{w.short}</p>
+            {w.links.length > 0 && <ul class="links">{w.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>}
+          </div>
+        </article>
+      ))}
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { work } from '../data/work';
+---
+<Base title="Work" description="Things Dhruva Rao has built: physics reasoning models, code graphs for agents, and language models for Tulu and Sanskrit.">
+  <div class="wrap page">
+    <h1>Work</h1>
+    {work.map((w) => (
+      <article class="row full" id={w.id}>
+        <p class="when">{w.when}</p>
+        <div>
+          <h2>{w.title}</h2>
+          <p class="lede">{w.line}</p>
+          {w.body.map((t) => <p>{t}</p>)}
+          {w.links.length > 0 && <ul class="links">{w.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>}
+        </div>
+      </article>
+    ))}
+  </div>
+</Base>
