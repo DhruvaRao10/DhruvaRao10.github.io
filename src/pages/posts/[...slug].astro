@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { getPosts, fmtDate, readingTime } from '../../data/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+const math = /\$/.test(post.body ?? '');
+const d = post.data;
+---
+<Base title={d.title} description={d.description} image={`/og/${post.id}.png`} article math={math}>
+  <article class="post">
+    <header class="post-head">
+      <h1>{d.title}</h1>
+      <p class="stand">{d.description}</p>
+      <p class="meta">
+        {d.draft ? 'Draft' : <time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time>}, {readingTime(post.body)} min read{d.updated && <>, updated {fmtDate(d.updated)}</>}
+      </p>
+    </header>
+    {toc.length > 2 && (
+      <details class="toc">
+        <summary>In this post</summary>
+        <nav aria-label="In this post"><ul>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></nav>
+      </details>
+    )}
+    <div class="prose body" id="body"><Content /></div>
+    <footer class="post-foot">
+      {older && <a href={`/posts/${older.id}/`}><span>Previous</span>{older.data.title}</a>}
+      {newer && <a href={`/posts/${newer.id}/`}><span>Next</span>{newer.data.title}</a>}
+      <a href="/writing/"><span>All posts</span>Writing</a>
+    </footer>
+  </article>
+</Base>
+<script src="../../scripts/post.ts"></script>

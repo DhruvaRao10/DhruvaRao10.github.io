@@ -1,0 +1,59 @@
+---
+// interactive figure for the springs post. works as a template for others: markup + a small script
+---
+<figure class="chain">
+  <canvas id="chain" height="230"></canvas>
+  <label for="kc">Cord stiffness <input id="kc" type="range" min="0" max="400" value="190" /> <output id="kcv" for="kc">190</output></label>
+  <figcaption>Twenty-four beads. Drag any one and let go. With the cord at zero, each bead only knows about itself.</figcaption>
+</figure>
+<style>
+  canvas { display: block; width: 100%; height: 230px; background: var(--tint); border-radius: 4px; touch-action: pan-y; cursor: grab; }
+  label { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--sans); font-size: 1.0625rem; margin-top: 12px; }
+  input { flex: 1; min-width: 160px; height: 32px; accent-color: var(--link); }
+  output { min-width: 2.4em; font-variant-numeric: tabular-nums; }
+</style>
+<script>
+  const cv = document.getElementById('chain') as HTMLCanvasElement, g = cv.getContext('2d')!;
+  const kc = document.getElementById('kc') as HTMLInputElement, out = document.getElementById('kcv')!;
+  const N = 24, x = new Float64Array(N), v = new Float64Array(N), DT = 1 / 240;
+  const css = (k: string) => getComputedStyle(cv).getPropertyValue(k);
+  let held = -1, on = false, last = 0, acc = 0;
+  for (let i = 0; i < N; i++) x[i] = -78 * Math.exp(-((i - 6) ** 2) / 5);
+
+  function draw() {
+    const w = cv.clientWidth, h = cv.clientHeight, r = devicePixelRatio || 1;
+    if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+    const X = (i: number) => 24 + (i * (w - 48)) / (N - 1), Y = (i: number) => h / 2 + x[i];
+    const probe = document.createElement('i'); probe.style.color = 'var(--link)'; cv.after(probe);
+    const link = getComputedStyle(probe).color; probe.style.color = 'var(--ink)'; const ink = getComputedStyle(probe).color; probe.remove();
+    g.strokeStyle = link; g.lineWidth = 2.5; g.beginPath();
+    for (let i = 0; i < N; i++) i ? g.lineTo(X(i), Y(i)) : g.moveTo(X(i), Y(i));
+    if (+kc.value) g.stroke();
+    g.fillStyle = ink;
+    for (let i = 0; i < N; i++) { g.beginPath(); g.arc(X(i), Y(i), i === held ? 8 : 5, 0, 7); g.fill(); }
+  }
+  function frame(t: number) {
+    acc += Math.min(0.05, (t - last) / 1000); last = t;
+    const K = +kc.value;
+    while (acc >= DT) {
+      for (let i = 0; i < N; i++) { if (i === held) continue; const a = i ? x[i - 1] - x[i] : 0, b = i < N - 1 ? x[i + 1] - x[i] : 0; v[i] += (-12 * x[i] + K * (a + b) - 0.9 * v[i]) * DT; }
+      for (let i = 0; i < N; i++) if (i !== held) x[i] += v[i] * DT;
+      acc -= DT;
+    }
+    draw();
+    let e = held >= 0 ? 1 : 0; for (let i = 0; i < N; i++) e += Math.abs(x[i]) + Math.abs(v[i]);
+    if (e < 0.5) { on = false; return; }
+    requestAnimationFrame(frame);
+  }
+  const go = () => { if (!on) { on = true; last = performance.now(); requestAnimationFrame(frame); } };
+  const pull = (e: PointerEvent) => { const b = cv.getBoundingClientRect(); if (e.type === 'pointerdown') held = Math.max(0, Math.min(N - 1, Math.round(((e.clientX - b.left - 24) / (b.width - 48)) * (N - 1)))); x[held] = Math.max(-100, Math.min(100, e.clientY - b.top - b.height / 2)); v[held] = 0; };
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pull(e); go(); });
+  cv.addEventListener('pointermove', (e) => { if (held >= 0) pull(e); });
+  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { held = -1; });
+  kc.addEventListener('input', () => { out.textContent = kc.value; go(); });
+  new ResizeObserver(draw).observe(cv);
+  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-mode'] });
+  // starts once its on screen
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const io = new IntersectionObserver((s) => { if (s[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: 0.6 }); io.observe(cv); }
+</script>

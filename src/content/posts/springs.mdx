@@ -1,0 +1,60 @@
+---
+title: A row of springs is a wave equation in disguise
+description: Tie some springs together, pull one, and a wave comes out. One line of physics and about ten lines of code.
+date: 2026-12-24
+draft: true
+---
+import Chain from '../../components/Chain.astro';
+
+Put some beads in a row. Each one sits on its own spring, and a cord ties it to the beads on either side. Pull one and let go. You never told the system anything about waves, and yet one runs down the row.
+
+## The model
+
+Give every bead an offset $x_i$ from where it rests. Three things push on it: a spring pulling it back, the cord pulling it towards its neighbours, and friction. With unit mass[^mass] that is
+
+$$
+\ddot{x}_i = -k\,x_i + k_c\,(x_{i-1} - 2x_i + x_{i+1}) - c\,\dot{x}_i
+$$
+
+The middle term is the interesting one. It is zero when a bead sits exactly halfway between its neighbours, so the cord only cares about *bends*. That is a discrete second derivative, which means this is a wave equation in disguise.
+
+<Chain />
+
+## The code
+
+A fixed step of 120 per second, no matter how fast the screen refreshes.
+
+```ts title="springs.ts"
+for (let i = 0; i < n; i++) {
+  if (i === held) continue; // you are holding this one
+  const up = i ? x[i - 1] - x[i] : 0;
+  const down = i < n - 1 ? x[i + 1] - x[i] : 0;
+  v[i] += (-K * x[i] + KC * (up + down) - C * v[i]) * DT;
+}
+for (let i = 0; i < n; i++) if (i !== held) x[i] += v[i] * DT;
+```
+
+The order matters. Velocity goes first and position then uses the *new* velocity. That is semi-implicit Euler[^euler], and it costs exactly as much as the naive version.
+
+## Why it doesn't blow up
+
+An explicit integrator goes unstable when the time step is too long for the fastest wobble in the system. Ignoring friction, a wave with phase difference $\theta$ between neighbours oscillates at
+
+$$
+\omega^2 = k + 4k_c \sin^2\!\left(\tfrac{\theta}{2}\right)
+$$
+
+so the worst case is neighbours moving in opposite directions, $\omega_{\max} = \sqrt{k + 4k_c}$. Semi-implicit Euler is stable while $\Delta t < 2/\omega_{\max}$.
+
+| Setting | Value |
+| --- | --- |
+| Spring, $k$ | 70 |
+| Cord, $k_c$ | 190 |
+| Fastest wobble, $\omega_{\max}$ | 28.8 rad/s |
+| Longest safe step | 69 ms |
+| Step used | 8.3 ms |
+
+**Roughly eight times more headroom than it needs.** Good, because someone will always pull it too hard.
+
+[^mass]: Setting the mass to one costs nothing here. A heavier bead behaves exactly like one with softer springs and less friction.
+[^euler]: Naive explicit Euler adds a little energy on every step, so an undamped spring slowly spirals outwards. The semi-implicit version keeps the energy bounded.

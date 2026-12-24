@@ -1,0 +1,13 @@
+---
+import { getPosts, fmtDate } from '../data/posts';
+interface Props { limit?: number }
+const posts = (await getPosts()).slice(0, Astro.props.limit);
+---
+{posts.length ? posts.map((p) => (
+  <article class="row">
+    <p class="when">{p.data.draft ? 'Draft' : <time datetime={p.data.date.toISOString().slice(0, 10)}>{fmtDate(p.data.date)}</time>}</p>
+    <div><h3><a href={`/posts/${p.id}/`}>{p.data.title}</a></h3><p>{p.data.description}</p></div>
+  </article>
+)) : (
+  <p class="empty">First posts are on the way. <a href="https://x.com/tech_dharmic">Find me on X</a> to catch them.</p>
+)}

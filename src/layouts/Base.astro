@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+interface Props { title?: string; description?: string; image?: string; article?: boolean; math?: boolean; home?: boolean }
+const { title, description = site.description, image = '/og/home.png', article, math, home } = Astro.props;
+const full = title ? `${title} | ${site.name}` : site.name;
+const url = new URL(Astro.url.pathname, Astro.site);
+const nav = [['Work', '/work/'], ['Writing', '/writing/'], ['About', '/about/']];
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/feed.xml" />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={site.twitter} />
+    <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/tiro.woff2" as="font" type="font/woff2" crossorigin />
+    {math && <link rel="stylesheet" href="/katex/katex.min.css" />}
+    <script is:inline>
+      // set the saved theme before first paint so it doesnt flash
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.mode = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      {!home && <a class="name" href="/">{site.name}</a>}
+      <nav aria-label="Main">
+        {nav.map(([label, href]) => <a href={href} aria-current={here.startsWith(href) || (label === 'Writing' && here.startsWith('/posts/')) ? 'page' : undefined}>{label}</a>)}
+        <button id="theme" type="button" aria-label="Switch between light and dark">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <ul>{[...site.links, ...site.moreLinks].map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    </footer>
+    <script>
+      document.getElementById('theme')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        // go by whats on screen: a forced scheme if there is one, else the system setting
+        const cs = getComputedStyle(root).colorScheme;
+        const dark = cs === 'dark' || (cs !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.dataset.mode = dark ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.mode); } catch {}
+      });
+    </script>
+  </body>
+</html>
